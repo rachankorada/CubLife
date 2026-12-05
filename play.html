@@ -4,45 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Play · CubLife</title>
-  <meta name="description" content="Play CubLife in your browser: live one year, make money decisions, finish with a Life Score.">
+  <meta name="description" content="Play the CubLife card game in your browser: pass one device around the table, pick careers and homes, budget each month and finish with a Life Score.">
   <meta name="theme-color" content="#101215">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="cardgame/cardgame.css?v=8">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23101215' stroke='%235DDB27' stroke-width='5'/%3E%3Cpath d='M14 34 L21 31 L28 46 L38 16 L50 16' fill='none' stroke='%235DDB27' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='44' cy='38' r='8' fill='%23F5C542'/%3E%3C/svg%3E">
 </head>
 <body data-page="play">
   <div data-site-header></div>
 
   <main id="main">
-    <section class="section tight"><div class="wrap">
-      <div class="play-bar">
-        <div>
-          <h1 style="font-size:clamp(1.6rem,3vw,2.2rem);margin:0">Play CubLife</h1>
-          <p class="muted small" style="margin:4px 0 0">Your progress saves after every step, here and in the full-screen tab.</p>
-        </div>
-        <button class="btn primary" id="openTab" type="button">⛶ Full screen in a new tab</button>
-      </div>
-      <p class="small gold" id="tabNote" role="status" hidden></p>
-      <div class="game-frame" id="gameFrame">
-        <iframe title="CubLife game" allow="fullscreen"></iframe>
-        <div class="away" role="status">
-          <h2 style="margin:0">Playing in the full-screen tab</h2>
-          <p class="muted" style="margin:0;max-width:420px">Your game is open in its own tab. Close that tab, or bring it back here, and you'll pick up right where you left off.</p>
-          <button class="btn" id="bringBack" type="button">Bring the game back here</button>
-        </div>
-      </div>
-      <div class="grid three" style="margin-top:28px">
-        <div class="card"><h3>New here?</h3><p class="muted">Pick a nickname, take the 2-minute Money IQ quiz, then draw your career. Tap any stat during the game to see what it means.</p></div>
-        <div class="card"><h3>Stuck on a choice?</h3><p class="muted">Every month starts with a lesson. The <a href="chapters.html">chapter pages</a> have the same lessons with more detail.</p></div>
-        <div class="card"><h3>Finished the year?</h3><p class="muted">Your score posts to the <a href="leaderboard.html">leaderboard</a>. Play again for a new career and new events.</p></div>
-      </div>
+    <section class="play-section"><div class="wrap">
+      <div id="cardgame" class="cg"><noscript><p>The CubLife card game needs JavaScript. <a href="index.html#rules">Read the Quick-Start Guide</a> to play with the printed deck.</p></noscript></div>
     </div></section>
   </main>
 
   <div data-site-footer></div>
-
   <script src="site.js"></script>
+  <script src="cardgame/catalog.js?v=2"></script>
+  <script src="cardgame/engine.js?v=2"></script>
+  <script src="cardgame/ui.js?v=8"></script>
 </body>
 </html>

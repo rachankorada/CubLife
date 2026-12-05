@@ -6,10 +6,10 @@ Built from the CubLife Game Design Document (GDD). Plain HTML, CSS and JavaScrip
 ## Run it
 
 Serve the folder with any static server, then open http://localhost:5178 for the website
-(the game alone is at http://localhost:5178/game/):
+(the card game is at http://localhost:5178/play.html; the older year simulator is still at http://localhost:5178/game/):
 
 ```bash
-python -m http.server 5178
+py -m http.server 5178 --bind 127.0.0.1
 ```
 
 ## Publish it
@@ -22,10 +22,10 @@ players' saved games carry over: the address stays on the same site, so their br
 
 | Page | What it shows |
 | --- | --- |
-| `index.html` | Home: what CubLife is, the monthly loop, the five chapters, the Life Score, the eight careers |
+| `index.html` | Home: the hero, then the Quick-Start Guide (the printed instruction card, both sides, as text), the monthly loop, the five chapters, the Life Score, the eight careers |
 | `chapters.html` | The year as five chapters, with a month timeline |
 | `chapter.html?n=1` to `?n=5` | One chapter: topic, workshop, what it unlocks, its lessons with "Learn more" reading, and the titles of its event cards |
-| `play.html` | The game embedded in the page, with a "Full screen in a new tab" button |
+| `play.html` | The CubLife Pocket Edition card game (`cardgame/`), mounted directly in the page. `cardgame/index.html` forwards here. |
 | `leaderboard.html` | The shared top 10 (from the Google Sheet), with a career filter |
 | `about.html` | Radicubs Finance, the workshops, the six topics, how learning is measured, privacy |
 
@@ -34,10 +34,24 @@ pages from the game's own content files (`game/content/lessons.js` and `events.j
 always match. On purpose, the site never shows Money IQ questions or which event choices are best: that would
 spoil the before/after quiz results the project measures.
 
-**Full screen in a new tab** opens a blank tab and loads the game into it. It is the same game and the same
-saved progress. While that tab is open, the game on the Play page steps aside ("Playing in the full-screen tab")
-so the two copies can't overwrite each other's save, and it reloads from the save when the tab closes. If the
-browser blocks pop-ups, the page says so and uses the browser's own full screen instead.
+## The card game (Pocket Edition)
+
+The Play page runs the printed 73-card game: 2 to 6 players pass one device around the table. The browser deals,
+checks every move, runs the bank and keeps every Score Pad. The rules map, card inventory, effect table, hand
+walk-throughs and the confirmed rule decisions are in `cardgame/RULES-MAP.md`.
+
+| Path | What it holds |
+| --- | --- |
+| `cardgame/catalog.js` | The canonical catalog: every card's printed text and numbers, structured effects, the Quick-Start Guide and Score Pad text, rule constants |
+| `cardgame/engine.js` | Rules engine (pure, runs in Node): catalog and save validation, setup, legal moves, commands, scoring |
+| `cardgame/ui.js`, `cardgame/cardgame.css` | The table: screens for each step, pass-and-play hand-offs, save/resume |
+| `cardgame/art/` | The printed card fronts and backs (one image per card design) |
+| `tools/cardgame-test.js` | Engine tests, including the hand-checked opening and Life Score, and 400 random full matches: `node tools/cardgame-test.js` |
+| `tools/build-card-art.js` | Rebuilds `cardgame/cards/` from the print files in `cardgame/art/`: trims the bleed, and cuts each life event above its answer for the reader's view: `node tools/build-card-art.js` |
+
+The match saves after every accepted move in `localStorage` under `cublife.pocket.match.v1`, separate from the
+simulator's `cublife.*` keys, and is never posted to the simulator's leaderboard. If another tab moves the same
+match on, the older tab stops and offers a reload instead of overwriting the newer turn.
 
 ## Game files
 

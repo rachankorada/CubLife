@@ -3,9 +3,10 @@
   "configurations": [
     {
       "name": "cublife",
-      "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "5178"],
-      "port": 5178
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["-m", "http.server", "5178", "--bind", "127.0.0.1"],
+      "port": 5178,
+      "url": "http://localhost:5178"
     }
   ]
 }
