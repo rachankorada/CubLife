@@ -142,7 +142,7 @@
       if (take > 0) { p[k] -= take; left -= take; parts[k] = take; }
     });
     if (left > 0) { p.debt += left; parts.debt = left; }
-    const from = Object.keys(parts).map((k) => money(parts[k]) + (k === 'debt' ? ' on debt' : ' from ' + k));
+    const from = Object.keys(parts).map((k) => money(parts[k]) + (k === 'debt' ? ' added to debt' : k === 'saved' ? ' from savings' : ' from ' + k));
     out.push({ k: 'pay', amt, parts, text: 'Paid ' + money(amt) + ' to the bank' + (note ? ' (' + note + ')' : '') + ': ' + from.join(', ') });
   }
 
