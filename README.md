@@ -14,9 +14,11 @@ py -m http.server 5178 --bind 127.0.0.1
 
 ## Publish it
 
-Upload the whole folder to any static host (Netlify: drag it onto the site's Deploys page). The website is the
-top level and the game lives in `game/`. If the site was first published when the game was at the top level,
-players' saved games carry over: the address stays on the same site, so their browser storage is the same.
+The live site is https://radicubsfinance.site/cublife (the address in our DECA paper). Netlify builds it from the
+`main` branch of this repo: every push to `main` goes live automatically in about a minute. `netlify.toml` runs
+`tools/netlify-build.sh`, which copies the website into `_site/cublife/` and sends the bare domain to `/cublife/`.
+Any new folder the site uses is published automatically; to keep a file off the site, add it to the skip list in
+that script. The repo must stay public: Netlify's free plan only builds private repos for one contributor.
 
 ## The website
 
