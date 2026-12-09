@@ -52,7 +52,7 @@
       const links = [['index.html#rules', 'How to play'], ['chapters.html', 'Chapters & lessons'], ['play.html', 'Play online'], ['leaderboard.html', 'Leaderboard'], ['about.html', 'About the project']];
       footer.outerHTML = `<footer class="site-footer"><div class="wrap foot-grid">
         <div class="foot-brand"><a class="brand" href="index.html">${mark()}<span>CubLife</span></a>
-          <p>A free money card game for 2 to 6 players. Live one year of adult money, learn the moves that last a lifetime.</p></div>
+          <p>A free money card game for 2 to 6 players. Live a year. Learn for life.</p></div>
         <nav class="foot-nav" aria-label="Footer">${links.filter((l) => !l[0].startsWith(page + '.html')).map((l) => `<a href="${l[0]}">${l[1]}</a>`).join('')}</nav>
         <div class="foot-meta"><p>Made by <b>Radicubs Finance</b>, a branch of Radicubs Robotics Inc.</p><p class="foot-small">73 printed cards · 5 chapters · 15 lessons · No accounts needed</p></div>
       </div></footer>`;
@@ -295,7 +295,7 @@
       ${cards.length ? `<section class="section tight quiz-section" id="cards" aria-labelledby="cards-h" data-cat="${cat}"><div class="wrap">
         <div class="quiz-head">
           <div><p class="eyebrow">Quiz · ${cards.length} real cards</p><h2 class="rad" id="cards-h">Test yourself with the cards</h2>
-          <p class="lead">These are the ${esc(c.name)} life event cards from the game. Read the situation and tap your answer. You will see the smart move and the reason behind it.</p></div>
+          <p class="lead">These are the real ${esc(c.name)} cards from the game. Tap an answer to turn the card over.</p></div>
           <div class="quiz-scorebox"><div class="quiz-score" aria-live="polite"></div><button type="button" class="quiz-reset">Start over</button></div>
         </div>
         <ul class="quiz-list">${cards.map(cardQuiz).join('')}</ul>
