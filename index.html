@@ -4,140 +4,165 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CubLife · Live a year. Learn for life.</title>
-  <meta name="description" content="CubLife is a free browser game from Radicubs Finance: live one year as a young adult, make real money decisions, and finish with a Life Score.">
+  <meta name="description" content="CubLife is a free money card game from Radicubs Finance for 2 to 6 players: pick a career and a home, budget each month, handle life events and finish with a Life Score.">
   <meta name="theme-color" content="#101215">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="site.css?v=33">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23101215' stroke='%235DDB27' stroke-width='5'/%3E%3Cpath d='M14 34 L21 31 L28 46 L38 16 L50 16' fill='none' stroke='%235DDB27' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='44' cy='38' r='8' fill='%23F5C542'/%3E%3C/svg%3E">
 </head>
 <body data-page="home">
   <div data-site-header></div>
-
   <main id="main">
     <section class="hero">
       <div class="wrap">
-        <div>
-          <div class="eyebrow">A free money-skills game from Radicubs Finance</div>
-          <h1>Live a year.<span class="green">Learn for life.</span></h1>
-          <p class="lead">CubLife drops you into your first year as a young adult. Draw a career, pick a place to live, then make the money calls each month brings: paychecks, bills, credit cards, scams and the stock market. Finish with a Life Score and see where you rank.</p>
-          <div class="btn-row">
-            <a class="btn primary big" href="play.html">Play now</a>
-            <a class="btn big" href="chapters.html">Explore the chapters</a>
-          </div>
-          <div class="facts-row">
-            <span><b>10–12</b> minutes</span>
-            <span><b>12</b> months</span>
-            <span><b>5</b> chapters</span>
-            <span><b>$0</b>, no account, no ads</span>
+        <div class="hero-copy">
+          <p class="eyebrow">A game by Radicubs Finance</p>
+          <h1>Live a year.<br><span>Learn for life.</span></h1>
+          <p class="lead">Pick a career, choose a place to live, then make the money calls each month brings.</p>
+          <div class="hero-actions">
+            <a class="btn primary big" href="play.html">Play CubLife <span aria-hidden="true">&rarr;</span></a>
+            <span class="small muted">Free &middot; 2&ndash;6 players &middot; about 35 minutes</span>
           </div>
         </div>
-        <div class="preview" aria-label="A preview of a month in CubLife">
-          <div class="preview-top"><span>Month 8 of 12</span>
-            <span class="preview-dots" aria-hidden="true"><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="now"></span><span></span><span></span><span></span><span></span></span>
-          </div>
+        <figure class="preview">
+          <figcaption class="preview-top"><span>Game preview</span><span>Month 8 of 12</span></figcaption>
           <dl class="preview-stats">
             <div><dt>Cash</dt><dd>$412</dd></div>
-            <div><dt>Savings</dt><dd class="green">$2,190</dd></div>
-            <div><dt>Credit</dt><dd>712</dd></div>
+            <div><dt>Saved</dt><dd>$1,500</dd></div>
+            <div><dt>Credit</dt><dd>702</dd></div>
           </dl>
           <div class="preview-card">
-            <div class="eyebrow">Life event · Protect It</div>
-            <p>Text: "Your bank account is locked. Verify here: bit.ly/acct-verify"</p>
-            <div class="preview-choice"><b>A</b>Click and log in.</div>
-            <div class="preview-choice"><b>B</b>Ignore it.</div>
-            <div class="preview-choice"><b>C</b>Call the number on the back of your card.</div>
+            <p>&ldquo;Your bank account is locked. Verify here.&rdquo;</p>
+            <ol class="preview-choices" aria-label="Example choices">
+              <li>Click and log in</li>
+              <li>Ignore the text and call the bank</li>
+            </ol>
           </div>
-        </div>
+        </figure>
       </div>
     </section>
 
-    <section class="section">
-      <div class="wrap">
-        <div class="section-head">
-          <div class="eyebrow">How it works</div>
-          <h2>Every month, the same seven steps</h2>
-          <p class="muted">About 50 seconds a month, so a whole year fits in a class period.</p>
-        </div>
-        <ol class="steps">
-          <li><b>Chapter</b><span>A new chapter opens in months 1, 3, 5, 8 and 10.</span></li>
-          <li><b>Lesson</b><span>One money tip, 30 words or less.</span></li>
-          <li><b>Paycheck</b><span>See taxes, Social Security and Medicare come out.</span></li>
-          <li><b>Bills</b><span>Rent, food, phone and loans pay themselves.</span></li>
-          <li><b>Budget</b><span>Split what's left: save, spend, pay debt, invest.</span></li>
-          <li><b>Life event</b><span>A choice with real consequences.</span></li>
-          <li><b>Wrap-up</b><span>Interest, markets and your credit score update.</span></li>
+    <section class="guide-section qs" id="rules" aria-labelledby="guide-title">
+      <div class="wrap qs-layout">
+        <header class="qs-aside">
+          <p class="eyebrow">How to play</p>
+          <h2 id="guide-title">CubLife Quick-Start Guide</h2>
+          <p class="qs-lead">You can learn CubLife in about five minutes. Set up the table once, then every month runs through the same four steps. After 12 months, whoever grew the most from where they started wins.</p>
+          <p class="qs-inbox"><span>In the box</span> 8 Career cards, 8 Housing cards, 45 Life event cards, 12 Reference cards, a Score Pad for each player, and cash and debt notes.</p>
+        </header>
+
+        <ol class="qs-steps">
+          <li class="qs-step">
+            <span class="qs-n" aria-hidden="true">1</span>
+            <h3>Set up the table</h3>
+            <ol class="qs-list">
+              <li><b>Deal the careers.</b> Shuffle the Career cards and give one to each player, face up. Your career sets your take-home pay, your monthly student loan and the cash you start with.</li>
+              <li><b>Pick homes.</b> The player with the lowest take-home pay picks a Housing card first, then the next lowest, and so on. Pay the move-in cost from your start cash. If you cannot cover it, the rest goes on your debt.</li>
+              <li><b>Fill in your Score Pad.</b> Copy the numbers from both cards. Your savings goal is 7 times your take-home pay, your credit starts at 650, and your home sets your starting wellbeing.</li>
+              <li><b>Set out the deck.</b> Pull out Market dip (M11) and set it aside face down. Shuffle the other 44 life events into a face-down deck in the middle.</li>
+              <li><b>Open the bank.</b> Put the cash and debt notes in the middle of the table. Everyone takes a Grow it guide (R1) to keep all game.</li>
+            </ol>
+          </li>
+          <li class="qs-step">
+            <span class="qs-n" aria-hidden="true">2</span>
+            <h3>Play a month</h3>
+            <p class="qs-sub">Four steps, in this order, every month.</p>
+            <ol class="qs-phases">
+              <li><h4>Get paid</h4><p>Collect your take-home pay. Rent, power, gas and loan payments come out on their own, so you only handle what is left.</p></li>
+              <li><h4>Budget it</h4><p>Split what is left into four piles: save, spend, pay debt and invest. Write it on your Score Pad, then put the cash back.</p></li>
+              <li><h4>Live it</h4><p>The reader draws a life event and reads the top and the choices out loud. Everyone else picks A, B or C. Then the reader reads the bottom.</p></li>
+              <li><h4>Grow it</h4><p>Debt grows 2% every month. In months 3, 6, 9 and 12, investments grow 2% too. Write the numbers down.</p></li>
+            </ol>
+          </li>
+          <li class="qs-step">
+            <span class="qs-n" aria-hidden="true">3</span>
+            <h3>Finish and score</h3>
+            <p>After month 12, everyone adds up a Life Score out of 1,000. It counts four things equally: your savings and investments against your goal, your credit score, how little debt you have left, and your wellbeing. Highest score wins. Because you are measured against your own start, a barista can beat an app developer.</p>
+          </li>
         </ol>
       </div>
-    </section>
 
-    <section class="section" style="padding-top:0">
-      <div class="wrap">
-        <div class="section-head">
-          <div class="eyebrow">Five chapters</div>
-          <h2>One year, five money skills</h2>
-          <p class="muted">Each chapter matches a Radicubs Finance workshop, so a class can say "today we play Chapter 3."</p>
+      <div class="wrap qs-rules">
+        <h3>Rules people ask about</h3>
+        <div class="qs-faq">
+          <details>
+            <summary>Who is the reader?</summary>
+            <p>Take turns being the reader, going left around the table. The reader draws one card and reads the top and the choices out loud. Everyone else picks A, B or C without looking at each other’s answers. The reader then reads the bottom, which shows the right answer, and sits that card out.</p>
+          </details>
+          <details>
+            <summary>What happens if I pick wrong?</summary>
+            <p>The check mark on the bottom shows which answer wins, and those players get the reward. Everyone else loses 1 wellbeing. If your choice spends money, pay the price on the card. If it uses a card or a loan, or says you owe, add it to your debt. Paid a bill late or skipped one? Lose 30 credit too.</p>
+            <p>Two cards show no price for a wrong answer. Going to the ER on Sprained ankle costs $800, or $2,000 with no health plan, and clicking the link on Scam text costs $500.</p>
+          </details>
+          <details>
+            <summary>How do the money notes work?</summary>
+            <p>One player at a time takes what is left after bills in cash notes and splits it into the four piles. Write the amounts on your Score Pad, then put the cash back in the bank. Debt notes stay in front of you, rounded up to the next $100. Your Score Pad keeps the exact amount.</p>
+            <p>Putting $0 in the spend pile costs 1 wellbeing, and so does having rent and bills above 40% of your take-home pay.</p>
+          </details>
+          <details>
+            <summary>When does the Market dip happen?</summary>
+            <p>In month 11, the reader turns over Market dip and reads it to everyone instead of drawing a card. Every investment loses 12%, and each player decides whether to sell what is left or hold on. The Grow it guide has a hint.</p>
+          </details>
+          <details>
+            <summary>What is the Express round?</summary>
+            <p>Short on time, or playing with kids 10 to 12? Play 9 months instead of 12 and read Market dip in month 8. The Express reference card (R2) shows the four steps.</p>
+          </details>
         </div>
-        <div class="grid three" id="chapterGrid"></div>
+      </div>
+
+      <div class="wrap">
+        <p class="qs-online"><b>No cards with you?</b> <a href="play.html">Play CubLife online</a> with one device passed around the table. Same game, no account. The printed card points here too: radicubsfinance.site/cublife.</p>
       </div>
     </section>
 
-    <section class="section" style="padding-top:0">
-      <div class="wrap grid two" style="align-items:start">
-        <div>
-          <div class="eyebrow">The Life Score</div>
-          <h2>Scored on more than money</h2>
-          <p class="muted">Your score runs from 0 to 1,000 and is measured against your own career's starting point, so a barista can beat a software developer.</p>
-          <div class="score-parts" role="img" aria-label="Life Score parts: net worth growth 400, credit score 250, smart decisions 200, wellbeing 150">
-            <div style="flex:400;background:#5DDB27"><span>400</span></div>
-            <div style="flex:250;background:#F5C542"><span>250</span></div>
-            <div style="flex:200;background:#8ED692"><span>200</span></div>
-            <div style="flex:150;background:#7FB2FF"><span>150</span></div>
-          </div>
-          <div class="score-legend small">
-            <div><i style="background:#5DDB27"></i><b>Net worth</b><span class="muted">How much you grew it</span></div>
-            <div><i style="background:#F5C542"></i><b>Credit</b><span class="muted">Your final score</span></div>
-            <div><i style="background:#8ED692"></i><b>Smart choices</b><span class="muted">Best picks on your cards</span></div>
-            <div><i style="background:#7FB2FF"></i><b>Wellbeing</b><span class="muted">Fun counts too</span></div>
-          </div>
+    <section class="section deck-section" aria-labelledby="deck-title">
+      <div class="wrap">
+        <div class="split-head">
+          <h2 id="deck-title">Five kinds of life events</h2>
+          <p class="muted">Forty-four printed cards, nine for each part of adult money, plus one Market dip that hits everyone near the end of the year. Every card has a right answer and a reason you can explain out loud. <a class="text-link" href="chapters.html">Read the lessons behind every card <span aria-hidden="true">&rarr;</span></a></p>
         </div>
-        <div>
-          <div class="eyebrow">The careers</div>
-          <h2>Draw one of eight</h2>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Career</th><th class="num">Gross / mo</th><th class="num">Take-home / mo</th><th class="num">Student loan</th></tr></thead>
-              <tbody id="careerRows"></tbody>
-            </table>
-          </div>
-          <p class="small muted" style="margin-top:10px">Take-home pay uses 2026 federal tax brackets, Social Security and Medicare, and no Texas state income tax.</p>
-        </div>
+        <ul class="deck-fan" id="deckFan">
+          <li style="--i:-2;--c:#68c548"><a href="chapter.html?n=1"><img src="cardgame/cards/EV-E1.png" alt="Life event card E1, First paycheck" width="750" height="1050"><span class="deck-label"><b>Earn It</b><small>9 cards · Chapter 1</small></span></a></li>
+          <li style="--i:-1;--c:#f5c542"><a href="chapter.html?n=2"><img src="cardgame/cards/EV-S1.png" alt="Life event card S1" width="750" height="1050"><span class="deck-label"><b>Spend &amp; Save</b><small>9 cards · Chapter 2</small></span></a></li>
+          <li style="--i:0;--c:#4fd1c5"><a href="chapter.html?n=3"><img src="cardgame/cards/EV-C1.png" alt="Life event card C1" width="750" height="1050"><span class="deck-label"><b>Credit &amp; Debt</b><small>9 cards · Chapter 3</small></span></a></li>
+          <li style="--i:1;--c:#f0787c"><a href="chapter.html?n=4"><img src="cardgame/cards/EV-P1.png" alt="Life event card P1" width="750" height="1050"><span class="deck-label"><b>Protect It</b><small>9 cards · Chapter 4</small></span></a></li>
+          <li style="--i:2;--c:#7fb2ff"><a href="chapter.html?n=5"><img src="cardgame/cards/EV-G1.png" alt="Life event card G1" width="750" height="1050"><span class="deck-label"><b>Grow It</b><small>8 cards + Market dip · Chapter 5</small></span></a></li>
+        </ul>
       </div>
     </section>
 
-    <section class="section" style="padding-top:0">
-      <div class="wrap">
-        <div class="cta">
-          <div>
-            <div class="eyebrow">Your turn</div>
-            <h2>Can you finish the year with an A?</h2>
-          </div>
-          <div class="btn-row">
-            <a class="btn primary big" href="play.html">Play CubLife</a>
-            <a class="btn big" href="leaderboard.html">See the leaderboard</a>
-          </div>
+    <section class="section careers-section" aria-labelledby="careers-title">
+      <div class="wrap careers-layout">
+        <div class="careers-main">
+          <h2 id="careers-title">Eight careers, one fair race</h2>
+          <p class="muted">Your Career card sets your pay, your student loan and the cash you start with. The app developer takes home more than three times what the barista does, and the barista can still win, because everyone is scored against their own start.</p>
+          <table class="career-table" id="careerTable">
+            <thead><tr><th scope="col">Career</th><th scope="col" class="num">Take-home a month</th><th scope="col" class="num">Student loan</th><th scope="col" class="num">Start cash</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <figure class="career-show" aria-live="polite"><img id="careerShow" src="cardgame/cards/CAR-1.png" alt="" width="750" height="1050"><figcaption id="careerCap">Point at a career to see its card.</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="section score-section" aria-labelledby="score-title">
+      <div class="wrap score-wrap">
+        <div class="score-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" pathLength="100" style="--c:#68c548;--o:0"/><circle cx="60" cy="60" r="50" pathLength="100" style="--c:#f5c542;--o:25"/><circle cx="60" cy="60" r="50" pathLength="100" style="--c:#f0787c;--o:50"/><circle cx="60" cy="60" r="50" pathLength="100" style="--c:#7fb2ff;--o:75"/></svg><span><b>1,000</b>points</span></div>
+        <div class="score-text">
+          <h2 id="score-title">One score out of 1,000</h2>
+          <p class="muted">After the last month, everyone adds up their Life Score once. Four things count the same, so a player who saved hard but wrecked their credit can lose to one who kept everything balanced.</p>
+          <dl class="score-breakdown">
+            <div style="--c:#68c548"><dt>Savings<small>Saved plus invested, against a goal of 7&times; your take-home pay</small></dt><dd>250</dd></div>
+            <div style="--c:#f5c542"><dt>Credit<small>Everyone starts at 650. Paying on time moves it up</small></dt><dd>250</dd></div>
+            <div style="--c:#f0787c"><dt>Debt<small>You lose 1 point for every $4 still owed</small></dt><dd>250</dd></div>
+            <div style="--c:#7fb2ff"><dt>Wellbeing<small>25 points for each point of wellbeing</small></dt><dd>250</dd></div>
+          </dl>
+          <a class="btn primary big" href="play.html">Play a year <span aria-hidden="true">&rarr;</span></a>
         </div>
       </div>
     </section>
   </main>
-
   <div data-site-footer></div>
-  <script src="game/content/careers.js"></script>
-  <script src="game/content/housing.js"></script>
-  <script src="game/content/lessons.js"></script>
-  <script src="game/content/events.js"></script>
-  <script src="game/engine.js"></script>
-  <script src="site.js"></script>
+  <script src="cardgame/catalog.js"></script>
+  <script src="site.js?v=33"></script>
 </body>
 </html>

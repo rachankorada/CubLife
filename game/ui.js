@@ -216,7 +216,7 @@
         </div>
         ${z.kind === 'before' && z.i === 0 ? '<p class="small muted">No score yet. Just answer what you think. You\'ll see how you did after your first year.</p>' : ''}
       </div>
-      <div class="bottom-bar"><button class="btn primary big" data-a="quizNext" ${sel === undefined ? 'disabled' : ''}>${z.i === z.order.length - 1 ? 'Finish' : 'Next'}</button></div>
+      <div class="step-action"><button class="btn primary" data-a="quizNext" ${sel === undefined ? 'disabled' : ''}>${z.i === z.order.length - 1 ? 'Finish' : 'Next'}</button></div>
     </main>`;
   }
   function finishQuiz() {
@@ -261,7 +261,7 @@
           </li>`;
         }).join('')}
       </ol>
-      <div class="bottom-bar"><button class="btn primary big" data-a="${z.kind === 'after' ? 'toBoard' : 'home'}">${z.kind === 'after' ? 'See Leaderboard' : 'Home'}</button></div>
+      <div class="step-action"><button class="btn primary" data-a="${z.kind === 'after' ? 'toBoard' : 'home'}">${z.kind === 'after' ? 'See Leaderboard' : 'Home'}</button></div>
     </main>`;
   }
 
@@ -323,10 +323,14 @@
     const inSetup = st.s === 'career' || st.s === 'housing';
     const body = stepBody(g, st, v);
     return `<div class="game">
-      ${topBar(g)}
-      ${inSetup ? '' : statStrip(g)}
-      <main class="card-area" id="cardArea">${body.html}</main>
-      <div class="bottom-bar">${body.button || ''}</div>
+      <div class="game-hud">
+        ${topBar(g)}
+        ${inSetup ? '' : statStrip(g)}
+      </div>
+      <main class="card-area">
+        ${body.html}
+        ${body.button ? `<div class="step-action">${body.button}</div>` : ''}
+      </main>
     </div>`;
   }
 
@@ -580,8 +584,7 @@
           <div class="eyebrow">${c.quick ? 'Quick card' : 'Life event'} · ${esc(ch.name)}</div>
           <h2>${esc(c.title)}</h2>
           <div class="stack">${c.choices.map((x) => `<button class="btn choice" data-a="choose" data-k="${x.k}"><b>${x.k}</b> ${esc(x.t)}</button>`).join('')}</div>
-        </div></div>`,
-        button: '<span class="muted small">Pick a choice</span>'
+        </div></div>`
       };
     }
     const chosen = c.choices.find((x) => x.k === g.log[g.log.length - 1].choice) || {};
@@ -620,7 +623,7 @@
     if (st.s === 'paycheck') sound('coin');
     if (st.s === 'lesson' && !S.learnMore && !(g.view.news || []).length) later(reduceMotion() ? 8000 : 6000, () => next());
     if (st.s === 'wrap') later(3500, () => { if (E.current(S.g).s === 'wrap') next(); });
-    const f = app.querySelector('.bottom-bar [autofocus], .card-area [autofocus]');
+    const f = app.querySelector('.card-area [autofocus]');
     if (f && !f.disabled) f.focus({ preventScroll: true });
   }
 
@@ -659,8 +662,6 @@
     if (g.done) onGameDone();
     Store.saveGame(g);
     render();
-    const area = document.getElementById('cardArea');
-    if (area) area.scrollTop = 0;
     root.scrollTo && root.scrollTo(0, 0);
   }
 
@@ -729,10 +730,10 @@
         ${f.decisions.best.length ? `<h3>Your best decisions</h3><ol class="decisions">${f.decisions.best.map((l) => dec(l, true)).join('')}</ol>` : ''}
         ${f.decisions.worst.length ? `<h3>Decisions to rethink</h3><ol class="decisions">${f.decisions.worst.map((l) => dec(l, false)).join('')}</ol>` : ''}
         <div class="row center"><button class="btn" data-a="share">Share my score</button></div>
+        <div class="step-action">${needAfterQuiz
+          ? '<button class="btn primary" data-a="afterQuiz">Next: Money IQ after-quiz</button>'
+          : '<button class="btn primary" data-a="toBoard">See Leaderboard</button>'}</div>
       </main>
-      <div class="bottom-bar">${needAfterQuiz
-        ? '<button class="btn primary big" data-a="afterQuiz">Next: Money IQ after-quiz</button>'
-        : '<button class="btn primary big" data-a="toBoard">See Leaderboard</button>'}</div>
     </div>`;
   }
   function badgeIcon(id) {
@@ -932,11 +933,11 @@
         <details class="team"><summary class="small muted">Team: data export</summary>
           <div class="row"><button class="btn" data-a="csvGames">Games CSV</button><button class="btn" data-a="csvQuiz">Money IQ CSV</button></div>
         </details>
+        <div class="step-action">
+          <button class="btn" data-a="home">Home</button>
+          <button class="btn primary" data-a="playAgain">Play Again</button>
+        </div>
       </main>
-      <div class="bottom-bar row">
-        <button class="btn" data-a="home">Home</button>
-        <button class="btn primary" data-a="playAgain">Play Again</button>
-      </div>
     </div>`;
   }
 
@@ -1094,6 +1095,7 @@
       const z = S.quiz;
       if (z.answers[z.order[z.i]] === undefined) return;
       if (z.i < z.order.length - 1) { z.i++; render(); } else finishQuiz();
+      root.scrollTo(0, 0);
     },
     sound: () => { const s = Store.settings(); s.sound = !s.sound; Store.saveSettings(s); S.menuOpen = false; render(); sound('coin'); },
     menu: () => { S.menuOpen = !S.menuOpen; render(); },
