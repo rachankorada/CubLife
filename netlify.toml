@@ -1,0 +1,5 @@
+# Netlify: the paper gives the web address as radicubsfinance.site/cublife,
+# so the build copies the site into _site/cublife/ and the bare domain forwards there.
+[build]
+  publish = "_site"
+  command = "sh tools/netlify-build.sh"
