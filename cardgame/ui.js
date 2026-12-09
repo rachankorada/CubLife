@@ -142,7 +142,7 @@
   // The reader's hand: the top of the card only. The bottom is not in the page until the reveal.
   function cardTop(e, cls) {
     return `<div class="cg-cardtop${cls || ''}"><img class="cg-art" src="${esc(topSrc(e))}" alt="${esc(eventTopAlt(e))}" width="750" height="${e.answerTop - 47}" decoding="async">
-      <p class="cg-cardtop-foot" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M5 7V5a3 3 0 0 1 6 0v2h1v7H4V7h1zm1.5 0h3V5a1.5 1.5 0 0 0-3 0v2z"/></svg>Answer hidden until everyone picks</p></div>`;
+      <p class="cg-cardtop-foot" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M5 7V5a3 3 0 0 1 6 0v2h1v7H4V7h1zm1.5 0h3V5a1.5 1.5 0 0 0-3 0v2z"/></svg>Answer hidden</p></div>`;
   }
   // A card with a real back. kind plays once: draw (flies off the deck and turns over), flip (turns over
   // in place) or deal (slides in from the deck and turns over). Without a kind it just sits face up.
@@ -168,6 +168,7 @@
     }).join('') + '</ul>';
   }
   const nameOf = (i) => esc(state.players[i].name);
+  const sgn = (n) => String(n).replace('-', '−');
   const choiceBtn = (cmd, k, label, extra) => `<button class="btn cg-choice" data-cmd="${cmd}" data-choice="${k}"${extra || ''}><b>${esc(k.length === 1 ? k : k[0].toUpperCase() + k.slice(1))}</b><span>${esc(label)}</span></button>`;
 
   // ---------- Top of the table: where we are, and the seats ----------
@@ -209,7 +210,7 @@
     if (!state || !state.month) return '';
     return `<ol class="cg-months" aria-label="Month ${state.month} of ${state.months}">${Array.from({ length: state.months }, (x, i) => {
       const m = i + 1;
-      return `<li class="${m < state.month || state.phase === 'end' ? 'is-done' : m === state.month ? 'is-now' : ''}${m === state.dipMonth ? ' is-dip' : ''}" title="Month ${m}${m === state.dipMonth ? ': Market dip' : ''}"></li>`;
+      return `<li class="${m < state.month || state.phase === 'end' ? 'is-done' : m === state.month ? 'is-now' : ''}${m === state.dipMonth ? ' is-dip' : ''}" title="Month ${m}${m === state.dipMonth ? ': Market dip' : ''}"><span>${m}</span></li>`;
     }).join('')}</ol>`;
   }
   // Big seat tokens for the pick: who has picked (a face-down card), who is picking and who is waiting.
@@ -242,7 +243,7 @@
     const mode = ui.mode || prefs.mode || 'full';
     return `<div class="cg-panel cg-setup">
       ${fan()}
-      <h1 class="cg-h" tabindex="-1">Set up your table</h1>
+      <h1 class="cg-h rad" tabindex="-1">Set up your table</h1>
       <p class="muted">Pass one device around the table. The game deals the cards, keeps every Score Pad and runs the bank.</p>
       <form id="cg-setup" novalidate>
         <fieldset><legend>Players</legend><div class="cg-seg">${[2, 3, 4, 5, 6].map((n) => `<label><input type="radio" name="count" value="${n}"${n === count ? ' checked' : ''}><span>${n}</span></label>`).join('')}</div></fieldset>
@@ -265,7 +266,7 @@
     const where = s.phase === 'end' ? 'Finished' : (s.month ? `Month ${s.month} of ${s.months}, ${STEP[s.phase]}` : 'Setting up');
     return `<div class="cg-panel cg-resume">
       ${fan()}
-      <h1 class="cg-h" tabindex="-1">Your match is saved</h1>
+      <h1 class="cg-h rad" tabindex="-1">Your match is saved</h1>
       <p><b>${s.players.map((p) => esc(p.name)).join(', ')}</b></p>
       <p class="muted">${where} · ${s.mode === 'express' ? 'Express round' : 'Full year'}</p>
       ${ui.confirmNew ? `<div class="cg-confirm" role="group" aria-labelledby="cg-confirm-q">
@@ -317,19 +318,21 @@
     const debt = Math.max(0, sel.moveIn - c.startCash);
     return `<div class="cg-preview" aria-live="polite">${who}
       <h3>${esc(sel.title)} <span class="tag">${esc(sel.band)}</span></h3>
-      ${para((X.homes[sel.id] || {}).life)}
-      ${para((X.homes[sel.id] || {}).trade)}
       <p class="cg-big"><b>${money(c.takeHome - bills)}</b><span>left to split each month</span></p>
-      <p class="cg-explain">Every month, rent, power and water, car gas${c.studentLoan ? ' and the student loan' : ''} come out of ${esc(p.name)}’s paycheck automatically. What is left, ${money(c.takeHome - bills)}, is the money ${esc(p.name)} gets to split between saving, spending, paying off debt and investing.</p>
+      <button class="btn primary big" data-cmd="PICK_HOME" data-home="${sel.id}">${esc(p.name)} takes ${esc(sel.title)}</button>
       ${eq([['Take-home', money(c.takeHome)], ['Rent', '−' + money(sel.rent)], ['Power &amp; water', '−' + money(sel.power)], ['Car gas', '−' + money(sel.gas)],
         c.studentLoan && ['Student loan', '−' + money(c.studentLoan)]])}
       <p class="cg-share${share > 40 ? ' bad' : ''}"><span class="cg-sbar" aria-hidden="true"><i style="width:${Math.min(100, share)}%"></i><b style="left:40%"></b></span>
-        <span>Bills would take ${share}% of ${esc(p.name)}’s take-home pay. ${share > 40 ? 'That is more than 40%, which is too much: in this game it costs 1 wellbeing every single month, because money is always tight.' : 'That is under the 40% line, so the bills are manageable and cost no wellbeing.'}</span></p>
+        <span>Bills take <b>${share}%</b> of take-home pay. ${share > 40 ? 'Over the 40% line: that costs 1 wellbeing every month.' : 'Under the 40% line, so no wellbeing lost.'}</span></p>
       ${eq([['Move-in cost', money(sel.moveIn)], debt ? ['Goes on debt', `<span class="neg">${money(debt)}</span>`] : ['Cash left after moving in', money(c.startCash - sel.moveIn)], ['Starting wellbeing', sel.wellbeing]])}
+      <details class="cg-more"><summary>What living here is like</summary>
+      ${para((X.homes[sel.id] || {}).life)}
+      ${para((X.homes[sel.id] || {}).trade)}
+      <p class="cg-explain">Every month, rent, power and water, car gas${c.studentLoan ? ' and the student loan' : ''} come out of ${esc(p.name)}’s paycheck automatically. What is left, ${money(c.takeHome - bills)}, is the money ${esc(p.name)} gets to split between saving, spending, paying off debt and investing.</p>
       <p class="cg-explain">${sel.moveIn === 0 ? `There is nothing to pay to move in, so ${esc(p.name)} keeps all ${money(c.startCash)} of starting cash.`
         : debt ? `Moving in costs ${money(sel.moveIn)} up front, but ${esc(p.name)} only has ${money(c.startCash)}. The missing ${money(debt)} goes on debt, and debt grows by 2% every month until it is paid off, so ${esc(p.name)} would start the game already owing money.`
         : `Moving in costs ${money(sel.moveIn)} up front, which ${esc(p.name)} can pay from starting cash, leaving ${money(c.startCash - sel.moveIn)} to begin the first month with.`}</p>
-      <button class="btn primary big" data-cmd="PICK_HOME" data-home="${sel.id}">${esc(p.name)} takes ${esc(sel.title)}</button>
+      </details>
     </div>`;
   }
   function housingScreen(L) {
@@ -379,7 +382,7 @@
             <div><span class="cg-split-k">To split</span><b class="cg-split-v">${money(L.total)}</b></div>
             <div class="cg-split-left"><span class="cg-split-k">Left to place</span><b class="cg-split-v" id="cg-left" aria-live="polite"></b></div>
           </div>
-          <div class="cg-meter" aria-hidden="true">${PILES.map((k) => `<span class="m-${k}"></span>`).join('')}</div>
+          <div class="cg-meter" aria-hidden="true">${PILES.map((k) => `<span class="m-${k}"><b>${{ save: 'Save', spend: 'Spend', debt: 'Debt', invest: 'Invest' }[k]}</b></span>`).join('')}</div>
           ${over40 ? '<p class="cg-note">Your rent and bills are more than 40% of your take-home pay, so money is tight and you lose 1 wellbeing this month.</p>' : ''}
         </div>
         <div class="cg-tray" role="group" aria-labelledby="cg-tray-k">
@@ -395,7 +398,7 @@
         ${flash ? `<p class="cg-error" role="alert">${esc(flash)}</p>` : ''}
         <div class="cg-budget-go"><button class="btn primary big" type="submit">Lock in ${esc(p.name)}’s split</button>
           <button class="btn" type="button" data-act="rest-save">Put the rest in Save</button><span class="small muted">${next}</span></div>
-        <p class="cg-now small"><span>${esc(p.name)} now</span> Cash ${money(p.cash)} · Saved ${money(p.saved)} · Invested ${money(p.invested)} · Debt ${money(p.debt)} · Credit ${p.credit} · Wellbeing ${p.wellbeing}</p>
+        <p class="cg-now small"><span>${esc(p.name)} now</span> Cash ${money(p.cash)} · Saved ${money(p.saved)} · Invested ${money(p.invested)} · Debt ${money(p.debt)} · Credit ${p.credit} · Wellbeing ${sgn(p.wellbeing)}</p>
       </form>`;
   }
   const PILES = ['save', 'spend', 'debt', 'invest'];
@@ -632,11 +635,11 @@
   function growScreen() {
     const last = state.last;
     const lastMonth = state.month >= state.months;
-    const delta = (n, good) => (n ? ` <span class="${good ? 'pos' : 'neg'}">+${money(n)}</span>` : '');
+    const was = (now, n, good) => (n ? `<s>${money(now - n)}</s> <b class="${good ? 'pos' : 'neg'}">${money(now)}</b>` : money(now));
     return `<p class="cg-sub">At the end of every month, any debt you still owe grows by 2%, which is how interest works.${last.growMonth ? ' <b class="cg-hi">This is a growth month,</b> so all invested money grows by 2%, and savings grow by 1% for anyone who moved to the better bank (the 4% box).' : ` Investments only grow in months ${growList()}, so they stay the same this month.`} Everyone writes this month’s numbers on their Score Pad.</p>
       ${ledger('End of month ' + state.month, ['Saved', 'Invested', 'Debt', 'Cash', 'Wellbeing', 'Credit', 'Saved and invested'], last.rows.map((r) => {
         const p = state.players[r.p];
-        return { name: nameOf(r.p), cells: [money(p.saved) + delta(r.saved, true), money(p.invested) + delta(r.invested, true), money(p.debt) + delta(r.debt, false), money(p.cash), p.wellbeing, p.credit, money(p.saved + p.invested)] };
+        return { name: nameOf(r.p), cells: [was(p.saved, r.saved, true), was(p.invested, r.invested, true), was(p.debt, r.debt, false), money(p.cash), sgn(p.wellbeing), p.credit, money(p.saved + p.invested)] };
       }))}
       <div class="cg-go"><button class="btn primary big" data-cmd="CONTINUE">${lastMonth ? 'See the Life Scores' : `Start month ${state.month + 1}`}</button></div>`;
   }
@@ -644,18 +647,20 @@
   function endScreen() {
     const res = state.result;
     const order = state.players.map((p, i) => i).sort((a, b) => res.scores[b].total - res.scores[a].total);
-    const bar = (label, pts, how) => `<div class="cg-bar-row"><span>${label}</span><span class="cg-sbar" aria-hidden="true"><i style="width:${pts / 2.5}%"></i></span><b>${pts}</b><small>${how}</small></div>`;
+    const bar = (label, pts, how) => `<div class="cg-bar-row"><span>${label}</span><span class="cg-sbar" aria-hidden="true"><i style="width:${pts / 2.5}%"></i></span><b>${pts}</b></div>`;
+    const hows = [];
+    const note = (label, pts, how) => { hows.push(`<li><b>${label}:</b> ${how}</li>`); return bar(label, pts); };
     return `<p class="cg-sub">Your Life Score is out of 1,000 and is counted once, at the end. It adds up four things: how much you saved and invested, your credit score, how little debt you have left, and your wellbeing. Everyone is measured against their own starting point, so a barista can beat an app developer.</p>
       <div class="cg-tiles cg-finals">${order.map((i) => {
         const p = state.players[i];
         const sc = res.scores[i];
         const win = res.winners.includes(i);
         return tile(i, String(sc.total), 'of 1,000', `<div class="cg-bars">
-            ${bar('Savings', sc.parts.savings, `${esc(p.name)} saved ${money(p.saved)} and invested ${money(p.invested)}${sc.mult > 1 && p.invested > 0 ? '. Because they kept at least one month of pay in savings as a safety net, their invested money counted one and a half times' : ''}. The goal was ${money(p.goal)}, which is seven months of take-home pay.`)}
-            ${bar('Credit', sc.parts.credit, `${esc(p.name)}’s credit score ended at ${p.credit}. Everyone started at 650, and paying bills on time is what raises it.`)}
-            ${bar('Debt', sc.parts.debt, p.debt ? `${esc(p.name)} still owes ${money(p.debt)}. Every $4 of debt left at the end costs 1 point.` : `${esc(p.name)} ended the game owing nothing, so no points were lost to debt.`)}
-            ${bar('Wellbeing', sc.parts.wellbeing, `${esc(p.name)} finished at wellbeing ${p.wellbeing}, and each point of wellbeing is worth 25 points.`)}
-          </div>${p.cash ? `<p class="small muted">The ${money(p.cash)} of cash ${esc(p.name)} still had on hand does not count, because cash in your pocket is not saved.</p>` : ''}`, win ? 'win' : '', win ? ' <span class="tag ok">Winner</span>' : '');
+            ${note('Savings', sc.parts.savings, `${esc(p.name)} saved ${money(p.saved)} and invested ${money(p.invested)}${sc.mult > 1 && p.invested > 0 ? '. Because they kept at least one month of pay in savings as a safety net, their invested money counted one and a half times' : ''}. The goal was ${money(p.goal)}, which is seven months of take-home pay.`)}
+            ${note('Credit', sc.parts.credit, `${esc(p.name)}’s credit score ended at ${p.credit}. Everyone started at 650, and paying bills on time is what raises it.`)}
+            ${note('Debt', sc.parts.debt, p.debt ? `${esc(p.name)} still owes ${money(p.debt)}. Every $4 of debt left at the end costs 1 point.` : `${esc(p.name)} ended the game owing nothing, so no points were lost to debt.`)}
+            ${note('Wellbeing', sc.parts.wellbeing, `${esc(p.name)} finished at wellbeing ${sgn(p.wellbeing)}, and each point of wellbeing is worth 25 points.`)}
+          </div><details class="cg-more"><summary>How this adds up</summary><ul class="cg-list">${hows.splice(0).join('')}</ul></details>${p.cash ? `<p class="small muted">The ${money(p.cash)} of cash ${esc(p.name)} still had on hand does not count, because cash in your pocket is not saved.</p>` : ''}`, win ? 'win' : '', win ? ' <span class="tag ok">Winner</span>' : '');
       }).join('')}</div>
       <div class="cg-go"><button class="btn primary big" data-act="again">Play again</button><a class="btn" href="leaderboard.html">See the leaderboard</a><a class="btn" href="index.html">Home</a></div>`;
   }
@@ -724,7 +729,7 @@
     const check = (on, val) => (on ? 'Yes, ' + val : 'No');
     const head = `<dl class="cg-padhead">
       ${box('Name', esc(p.name))}${box('Career', esc(c.title))}${box('Home', h ? esc(h.title) : '')}
-      ${box('Take-home', money(take) + (p.raise ? ` <small>(+${money(p.raise)} raise)</small>` : ''))}${box('Goal (7 × take-home)', money(p.goal))}
+      ${box('Take-home', money(take) + (p.raise ? ` <small>(+${money(p.raise)} raise)</small>` : ''))}${box('Goal (7× pay)', money(p.goal))}
       ${box('Bills', bills == null ? '' : money(bills))}${box('Left to split', bills == null ? '' : money(take - bills))}
       ${box('Health plan (P7)', check(p.monthly.health, money(p.monthly.health) + '/mo'))}${box('Auto-invest / mo', p.autoInvest ? money(p.autoInvest) : '')}
       ${box('Start wellbeing', h ? p.wellbeing0 : '')}${box("Renter's (P2)", check(p.monthly.renters, money(p.monthly.renters) + '/mo'))}
@@ -823,7 +828,7 @@
     root.appendChild(el);
     setTimeout(() => el.remove(), 1900);
   }
-  const CONFETTI = ['#68c548', '#f5c542', '#6cb8ff', '#ff8a7a', '#c792ea', '#f3f4ee'];
+  const CONFETTI = ['#4ab535', '#0d0d0d', '#faf9f5', '#1f7a17', '#d3e8c5', '#c8c8c6']; // the print inks
   function confetti(host, n, wide) {
     if (!host) return;
     const box = document.createElement('div');
@@ -915,7 +920,7 @@
       const err = flash && state.phase !== 'budget' ? `<p class="cg-error" role="alert">${esc(flash)}</p>` : '';
       body = `<header class="cg-top">
           <div class="cg-bar"><p class="cg-eyebrow">${eyebrow()}</p>${monthTrack()}<button class="btn small" data-act="sheet" aria-haspopup="dialog">Score Pads</button></div>
-          <h2 class="cg-h" tabindex="-1">${heading()}</h2>
+          <h2 class="cg-h rad" tabindex="-1">${heading()}</h2>
           ${seats()}
         </header>
         ${stale ? `<div class="cg-stale" role="alert"><p><b>This match moved on in another tab.</b> Reload to pick up the latest turn.</p><button class="btn primary" data-act="reload">Reload the match</button></div>` : ''}

@@ -7,15 +7,13 @@
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
-  const CHAPTER_COLORS = ['#68c548', '#f5c542', '#4fd1c5', '#f0787c', '#7fb2ff'];
-  const chapterColor = (n) => CHAPTER_COLORS[(n - 1) % CHAPTER_COLORS.length];
   const chapterUrl = (n) => `chapter.html?n=${n}`;
 
-  // Placeholder circle mark, the same one the game uses. Swap in the official Radicubs Finance artwork.
-  const mark = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
-    <circle cx="32" cy="32" r="29" fill="none" stroke="#5DDB27" stroke-width="5"/>
-    <path d="M14 34 L21 31 L28 46 L38 16 L50 16" fill="none" stroke="#5DDB27" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="44" cy="38" r="8" fill="#F5C542"/></svg>`;
+  // The CubLife wordmark from the card backs: a radical whose bar runs over the name.
+  const RAD = 'M0 24h12l6.500 14L27 0h13v5h-9L21.500 48H15L8 29H0z';
+  const mark = () => `<svg class="brand-rad" viewBox="0 0 40 48" aria-hidden="true"><path d="${RAD}"/></svg>`;
+  const CAT_KEYS = ['earn', 'spend', 'credit', 'protect', 'grow'];
+  const catOf = (n) => CAT_KEYS[(n - 1) % CAT_KEYS.length];
 
   // ---------- Header and footer ----------
   const NAV = [
@@ -30,7 +28,7 @@
     if (header) {
       header.outerHTML = `<a class="skip" href="#main">Skip to content</a>
         <header class="site-header"><div class="wrap">
-          <a class="brand" href="index.html" aria-label="CubLife home"${active === 'home' ? ' aria-current="page"' : ''}>${mark(32)}<span>CubLife</span></a>
+          <a class="brand" href="index.html" aria-label="CubLife home"${active === 'home' ? ' aria-current="page"' : ''}>${mark()}<span>CubLife</span></a>
           <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg><span class="sr">Menu</span></button>
           <nav class="nav" id="site-nav" aria-label="Main">
             ${NAV.map((n) => `<a href="${n.href}" class="${n.cls || ''}" ${n.page === active ? 'aria-current="page"' : ''}>${n.label}</a>`).join('')}
@@ -53,7 +51,7 @@
     if (footer) {
       const links = [['index.html#rules', 'How to play'], ['chapters.html', 'Chapters & lessons'], ['play.html', 'Play online'], ['leaderboard.html', 'Leaderboard'], ['about.html', 'About the project']];
       footer.outerHTML = `<footer class="site-footer"><div class="wrap foot-grid">
-        <div class="foot-brand"><a class="brand" href="index.html">${mark(28)}<span>CubLife</span></a>
+        <div class="foot-brand"><a class="brand" href="index.html">${mark()}<span>CubLife</span></a>
           <p>A free money card game for 2 to 6 players. Live one year of adult money, learn the moves that last a lifetime.</p></div>
         <nav class="foot-nav" aria-label="Footer">${links.filter((l) => !l[0].startsWith(page + '.html')).map((l) => `<a href="${l[0]}">${l[1]}</a>`).join('')}</nav>
         <div class="foot-meta"><p>Made by <b>Radicubs Finance</b>, a branch of Radicubs Robotics Inc.</p><p class="foot-small">73 printed cards · 5 chapters · 15 lessons · No accounts needed</p></div>
@@ -69,10 +67,20 @@
   const pad2 = (n) => String(n).padStart(2, '0');
   const arrow = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const rangeOf = (c) => `Months ${c.months[0]}&ndash;${c.months[c.months.length - 1]}`;
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
   function timeline() {
-    return `<ol class="chrows" aria-label="The five chapters">${chapterList().map((c) => `
-      <li style="--chapter-accent:${chapterColor(c.n)}"><a class="chrow" href="${chapterUrl(c.n)}">
-        <span class="chrow-num" aria-hidden="true">${pad2(c.n)}</span>
+    const list = chapterList();
+    const months = Math.max(...list.map((c) => c.months[c.months.length - 1]));
+    const gantt = `<figure class="gantt" data-rv aria-label="When each chapter is played">
+      <div class="gantt-months" aria-hidden="true">${Array.from({ length: months }, (_, i) => `<span>${i + 1}</span>`).join('')}</div>
+      <ol>${list.map((c, i) => `<li><a href="#ch-${c.n}"><span class="gantt-name"><i>${ROMAN[i]}</i>${esc(c.name)}</span>
+        <span class="gantt-track"><span class="gantt-bar" style="--s:${c.months[0] - 1};--l:${c.months.length};--d:${i * 110}ms"></span></span>
+        <span class="sr">${rangeOf(c)}</span></a></li>`).join('')}</ol>
+      <figcaption><span class="k"><span class="key key-bar"></span>Months in play</span><span class="k"><span class="key key-dia"></span>Chapter ends, quiz unlocks</span></figcaption>
+    </figure>`;
+    return `${gantt}<ol class="chrows" aria-label="The five chapters">${list.map((c, i) => `
+      <li id="ch-${c.n}" data-cat="${catOf(c.n)}" data-rv><a class="chrow" href="${chapterUrl(c.n)}">
+        <span class="chrow-num badge" aria-hidden="true"><svg viewBox="0 0 40 48"><path d="${RAD}"/></svg>${c.n}</span>
         <span class="chrow-main">
           <span class="chrow-range">Chapter ${c.n} &middot; ${rangeOf(c)}</span>
           <span class="chrow-title">${esc(c.name)}</span>
@@ -80,7 +88,7 @@
           ${c.lessons ? `<span class="chrow-lessons">${c.lessons.map((l, i) => `<span><i>${i + 1}</i>${esc(l.title)}</span>`).join('')}</span>` : ''}
         </span>
         <span class="chrow-art" aria-hidden="true"><img src="cardgame/cards/EV-${['E1', 'S1', 'C1', 'P1', 'G1'][c.n - 1]}.png" alt="" width="750" height="1050" loading="lazy"></span>
-        <span class="chrow-go">${arrow}</span>
+        <span class="chrow-go">Read ${arrow}</span>
       </a></li>`).join('')}</ol>`;
   }
   // Small charts for the worked examples: a stacked bar (parts of one whole) or compared bars.
@@ -90,47 +98,55 @@
     if (ch.type === 'stack') {
       const total = ch.parts.reduce((a, p) => a + p.value, 0);
       return `<figure class="chart chart-stack"><figcaption>${esc(ch.title)}</figcaption>
-        <div class="stack" role="img" aria-label="${esc(ch.title)}: ${ch.parts.map((p) => `${p.label} ${fmt(p.value, ch.unit)}`).join(', ')}">${ch.parts.map((p, i) => `<span style="--w:${(p.value / total) * 100}%;--c:${p.color};--d:${i * 120}ms"></span>`).join('')}</div>
-        <ul class="legend">${ch.parts.map((p) => `<li style="--c:${p.color}"><b>${fmt(p.value, ch.unit)}</b>${esc(p.label)}</li>`).join('')}</ul>
+        <div class="stack" role="img" aria-label="${esc(ch.title)}: ${ch.parts.map((p) => `${p.label} ${fmt(p.value, ch.unit)}`).join(', ')}">${ch.parts.map((p, i) => `<span class="t${i % 4}" style="--w:${(p.value / total) * 100}%;--d:${i * 120}ms"></span>`).join('')}</div>
+        <ul class="legend">${ch.parts.map((p, i) => `<li class="t${i % 4}"><b>${fmt(p.value, ch.unit)}</b>${esc(p.label)}</li>`).join('')}</ul>
         ${ch.note ? `<p class="chart-note">${esc(ch.note)}</p>` : ''}</figure>`;
     }
     const max = Math.max(...ch.bars.map((b) => b.value)) || 1;
     return `<figure class="chart chart-bars"><figcaption>${esc(ch.title)}</figcaption>
-      <ul>${ch.bars.map((b, i) => `<li style="--c:${b.color};--d:${i * 140}ms"><span class="cb-label">${esc(b.label)}</span>
+      <ul>${ch.bars.map((b, i) => `<li class="t${i % 4}" style="--d:${i * 140}ms"><span class="cb-label">${esc(b.label)}</span>
         <span class="cb-track"><span class="cb-fill" style="--w:${Math.max(1.2, (b.value / max) * 100)}%">${b.inner ? `<span class="cb-inner" style="--iw:${(b.inner / b.value) * 100}%"></span>` : ''}</span></span>
         <b class="cb-val">${fmt(b.value, ch.unit)}</b></li>`).join('')}</ul>
       ${ch.note ? `<p class="chart-note">${esc(ch.note)}</p>` : ''}</figure>`;
   }
-  // Fade things up as they scroll into view; charts fill in the same way.
+  // Paper motion: things are printed, dealt or underlined as they scroll into view. `.rv` hides the
+  // start state and `.in` plays it once. Reduced motion (or no observer) shows everything at rest.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let io = null;
   function reveal(sel) {
-    const els = document.querySelectorAll(sel);
-    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { els.forEach((e) => e.classList.add('in')); return; }
-    const io = new IntersectionObserver((list) => list.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    els.forEach((e) => { e.classList.add('rv'); io.observe(e); });
+    const els = [...document.querySelectorAll(sel)].filter((e) => !e.classList.contains('rv') && !e.classList.contains('in'));
+    const show = (e) => e.classList.add('in');
+    if (!('IntersectionObserver' in window) || calm) { els.forEach((e) => e.classList.add('in')); return; }
+    if (!io) io = new IntersectionObserver((list) => list.forEach((en) => { if (en.isIntersecting) { show(en.target); io.unobserve(en.target); } }), { rootMargin: '0px 0px -7% 0px' });
+    // Stagger siblings that arrive together, like cards dealt in a row.
+    els.forEach((e) => { const sibs = [...e.parentElement.children].filter((x) => els.includes(x)); e.style.setProperty('--rv-i', sibs.indexOf(e)); e.classList.add('rv'); io.observe(e); });
   }
+  const PAPER = '.rad, .hl, [data-rv]';
   // One written lesson: the takeaway, the full text, a worked example, something to try and where the facts came from.
-  function lessonArticle(l, i, color) {
-    return `<article class="lesson-full" id="lesson-${i + 1}" style="--chapter-accent:${color}">
-      <p class="lesson-num">Lesson ${i + 1}</p>
+  function lessonArticle(l, i) {
+    return `<article class="lesson-full" id="lesson-${i + 1}">
+      <p class="lesson-num"><i class="sq">${i + 1}</i>Lesson ${i + 1}</p>
       <h2>${esc(l.title)}</h2>
       <p class="lesson-takeaway">${esc(l.takeaway)}</p>
       ${l.body.map((p) => `<p>${esc(p)}</p>`).join('')}
-      ${l.example ? `<aside class="lesson-example${l.card ? ' has-card' : ''}"><div class="ex-row"><div class="ex-text"><p class="ex-kicker">In the game</p><h3>${esc(l.example.title)}</h3><p>${esc(l.example.text)}</p></div>${l.card ? `<img class="ex-card" src="cardgame/cards/${esc(l.card)}.png" alt="" width="750" height="1050" loading="lazy">` : ''}</div>${chart(l.chart)}</aside>` : chart(l.chart)}
-      ${l.tryThis ? `<p class="lesson-try"><b>Try this.</b> ${esc(l.tryThis)}</p>` : ''}
-      ${l.sources && l.sources.length ? `<details class="lesson-sources"><summary>Sources</summary><ul>${l.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`).join('')}</ul></details>` : ''}
+      ${l.example ? `<aside class="lesson-example${l.card ? ' has-card' : ''}"><div class="ex-row"><div class="ex-text"><p class="ex-kicker label">In the game</p><h3>${esc(l.example.title)}</h3><p>${esc(l.example.text)}</p></div>${l.card ? `<img class="ex-card" src="cardgame/cards/${esc(l.card)}.png" alt="" width="750" height="1050" loading="lazy">` : ''}</div>${chart(l.chart)}</aside>` : chart(l.chart)}
+      ${l.tryThis ? `<p class="lesson-try"><b class="label">Try this</b> ${esc(l.tryThis)}</p>` : ''}
+      ${l.sources && l.sources.length ? `<details class="lesson-sources"><summary>Sources (${l.sources.length})</summary><ul>${l.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`).join('')}</ul></details>` : ''}
     </article>`;
   }
   // A life event from the game as a quick quiz: the situation and choices, with the answer behind a click.
+  const GLYPH = { earn: 'M3 6h10v7H3zM6 6V4h4v2', spend: 'M2 5h12v8H2zM10 9h4', credit: 'M2 4h12v8H2zM2 7h12', protect: 'M8 2l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V4z', grow: 'M2 12l4-4 3 2 5-6M11 4h3v3' };
+  const glyph = (cat) => `<svg class="glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="${GLYPH[cat] || ''}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
   const CAT_NAME = { earn: 'Earn it', spend: 'Spend & save', credit: 'Credit & debt', protect: 'Protect it', grow: 'Grow it' };
   function cardQuiz(e) {
     const why = window.CubExplain && window.CubExplain.events[e.code];
-    return `<li class="quiz" data-answer="${esc(e.answer)}">
-      <div class="quiz-q"><p class="quiz-code"><span>${esc(CAT_NAME[e.cat] || '')}<b>${esc(e.code)}</b></span><span class="quiz-state" aria-live="polite"></span></p>
+    return `<li class="quiz" data-rv data-answer="${esc(e.answer)}">
+      <div class="quiz-q"><p class="quiz-code"><span><i>${esc(CAT_NAME[e.cat] || '')}${glyph(e.cat)}</i><b>${esc(e.code)}</b></span><span class="quiz-state" aria-live="polite"></span></p>
       <h3>${esc(e.title)}</h3>
       <p class="quiz-prompt">${esc(e.prompt)}</p></div>
       <div class="quiz-a"><div class="quiz-choices" role="group" aria-label="Your answer">${Object.keys(e.choices).map((k) => `<button type="button" class="quiz-opt" data-k="${k}"><b>${k}</b><span>${esc(e.choices[k])}</span></button>`).join('')}</div>
       <div class="quiz-reveal" hidden>
-        <p class="quiz-answer"><b>${esc(e.answer)} is the smart move.</b> ${esc(e.bottom.charAt(0).toUpperCase() + e.bottom.slice(1))}</p>
+        <p class="quiz-answer"><b>${esc(e.answer)} wins:</b> ${esc(e.bottom)}</p>
         ${why ? `<p>${esc(why)}</p>` : ''}
       </div></div>
     </li>`;
@@ -143,10 +159,6 @@
 
   // ---------- Home ----------
   function initHome() {
-    // Both sides of the instruction card fit side by side on wide screens; phones keep side 2 folded.
-    const side2 = document.getElementById('guideSide2');
-    if (side2 && window.matchMedia('(min-width: 861px)').matches) side2.open = true;
-    if (side2 && location.hash === '#rules') side2.open = true;
     // Careers: a comparison table straight from the card catalog, so the numbers match the printed
     // Career cards. Pointing at (or focusing) a row shows that career's card beside the table.
     const tbody = document.querySelector('#careerTable tbody');
@@ -163,6 +175,7 @@
       const show = (tr) => {
         const c = list[Number(tr.dataset.i)];
         tbody.querySelectorAll('tr').forEach((r) => r.classList.toggle('is-on', r === tr));
+        if (img.src.indexOf(c.id + '.png') < 0 && !calm) { const f = img.parentElement; f.classList.remove('swap'); void f.offsetWidth; f.classList.add('swap'); }
         img.src = `cardgame/cards/${c.id}.png`;
         img.alt = `${c.title} Career card`;
         cap.textContent = `${c.title}: ${money(c.takeHome)} take-home, ${c.studentLoan ? money(c.studentLoan) + ' a month in student loan' : 'no student loan'}, ${money(c.startCash)} to start.`;
@@ -175,29 +188,13 @@
       list.forEach((c) => { const p = new Image(); p.src = `cardgame/cards/${c.id}.png`; });
       show(tbody.querySelector('tr'));
     }
-    // The preview card's numbers tick up once, like a live game.
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.querySelectorAll('.preview-stats dd').forEach((dd) => {
-        const final = dd.textContent;
-        const target = Number(final.replace(/[^0-9]/g, ''));
-        const pre = final.startsWith('$') ? '$' : '';
-        const t0 = performance.now() + 250;
-        const tick = (t) => {
-          const k = Math.min(1, Math.max(0, (t - t0) / 1100));
-          const e = 1 - Math.pow(1 - k, 3);
-          dd.textContent = pre + Math.round(target * e).toLocaleString('en-US');
-          if (k < 1) requestAnimationFrame(tick); else dd.textContent = final;
-        };
-        requestAnimationFrame(tick);
-      });
-    }
-    reveal('.score-wrap');
+    reveal(PAPER);
   }
 
   // ---------- Chapters overview ----------
   function initChapters() {
     document.getElementById('timeline').innerHTML = timeline();
-    reveal('.chrows > li');
+    reveal(PAPER);
   }
 
   // Quiz cards: tap an answer to see whether it was the smart move, with a running score.
@@ -269,57 +266,59 @@
     }
     if (c.lessons) {
       document.title = `Chapter ${c.n}: ${c.name} · CubLife`;
-      const color = chapterColor(c.n);
+      const cat = catOf(c.n);
       const cards = cardsFor(c.cat);
       const prev = chapterList().find((x) => x.n === n - 1);
       const nextCh = chapterList().find((x) => x.n === n + 1);
       const all = chapterList();
-      const dots = `<nav class="ch-dots" aria-label="All chapters">${all.map((x) => `<a href="${chapterUrl(x.n)}" style="--c:${chapterColor(x.n)}" ${x.n === c.n ? 'aria-current="page"' : ''} title="Chapter ${x.n}: ${esc(x.name)}"><span class="sr">Chapter ${x.n}: ${esc(x.name)}</span></a>`).join('')}</nav>`;
-      const card = (x, dir) => `<a class="pager-card ${dir}" href="${chapterUrl(x.n)}" style="--c:${chapterColor(x.n)}"><small>${dir === 'prev' ? '← Previous' : 'Next →'} · Chapter ${x.n}</small><b>${esc(x.name)}</b><span>${esc(x.goal)}</span></a>`;
+      const dots = `<nav class="ch-dots" aria-label="All chapters">${all.map((x) => `<a href="${chapterUrl(x.n)}" ${x.n === c.n ? 'aria-current="page"' : ''} title="Chapter ${x.n}: ${esc(x.name)}"><span aria-hidden="true"><i>${ROMAN[x.n - 1]}</i> ${esc(x.name)}</span><span class="sr">Chapter ${x.n}</span></a>`).join('')}</nav>`;
+      const card = (x, dir) => `<a class="pager-card ${dir}" href="${chapterUrl(x.n)}"><small>${dir === 'prev' ? '← Previous' : 'Next →'} · Chapter ${x.n}</small><b>${esc(x.name)}</b><span>${esc(x.goal)}</span></a>`;
       root.innerHTML = `
-      <section class="page-head chapter-hero" style="--chapter-accent:${color}"><div class="wrap">
-        <div class="crumbs"><a href="chapters.html">Chapters</a> / Chapter ${c.n}</div>
-        <div class="eyebrow">Chapter ${c.n} &middot; ${rangeOf(c)} of 12</div>
-        <h1>${esc(c.name)}</h1>
-        <p class="lead">${esc(c.intro)}</p>
-        <div class="ch-meta"><span><b>${c.lessons.length}</b> lessons</span><span><b>${cards.length}</b> quiz cards</span><span><b>${c.lessons.reduce((a, l) => a + (l.sources || []).length, 0)}</b> sources</span>${dots}</div>
+      <section class="page-head band chapter-hero" data-cat="${cat}">${dots}<div class="wrap">
+        <div class="ch-hero-copy">
+          <div class="crumbs"><a href="chapters.html">Chapters</a> / Chapter ${c.n}</div>
+          <div class="eyebrow">Chapter ${c.n} &middot; ${rangeOf(c)} of 12</div>
+          <h1 class="rad">${esc(c.name)}</h1>
+          <p class="lead">${esc(c.intro)}</p>
+          <div class="ch-meta"><span><b>${c.lessons.length}</b> lessons</span><span><b>${cards.length}</b> quiz cards</span><span><b>${c.lessons.reduce((a, l) => a + (l.sources || []).length, 0)}</b> sources</span></div>
+        </div>
+        <div class="hero-cards is-two" aria-hidden="true">${cards.slice(0, 2).map((e, i) => `<span class="hc" style="--n:${i}"><img src="cardgame/cards/top/${esc(e.id)}.png" alt="" width="750" height="860"></span>`).join('')}</div>
       </div></section>
-      <section class="section tight"><div class="wrap ch-layout" style="--chapter-accent:${color}">
-        <div class="reading ch-body">${c.lessons.map((l, i) => lessonArticle(l, i, color)).join('')}</div>
+      <section class="section tight"><div class="wrap ch-layout">
+        <div class="reading ch-body">${c.lessons.map((l, i) => lessonArticle(l, i)).join('')}</div>
         <aside class="ch-rail"><nav class="rail-toc" aria-label="Lessons in this chapter">
-          <p>In this chapter</p>
+          <p class="label">In this chapter</p>
           <div class="rail-wrap"><span class="rail-progress" aria-hidden="true"><i></i></span>
           <ol>${c.lessons.map((l, i) => `<li><a href="#lesson-${i + 1}"><i>${i + 1}</i>${esc(l.title)}</a></li>`).join('')}${cards.length ? '<li><a href="#cards"><i>?</i>Test yourself with the cards</a></li>' : ''}</ol></div>
         </nav></aside>
       </div></section>
-      ${cards.length ? `<section class="section tight quiz-section" id="cards" aria-labelledby="cards-h" style="--chapter-accent:${color}"><div class="wrap">
+      ${cards.length ? `<section class="section tight quiz-section" id="cards" aria-labelledby="cards-h" data-cat="${cat}"><div class="wrap">
         <div class="quiz-head">
-          <div><p class="eyebrow">Quiz · ${cards.length} real cards</p><h2 id="cards-h">Test yourself with the cards</h2>
-          <p class="muted">These are the ${esc(c.name)} life event cards from the game. Read the situation and tap your answer. You will see the smart move and the reason behind it.</p></div>
+          <div><p class="eyebrow">Quiz · ${cards.length} real cards</p><h2 class="rad" id="cards-h">Test yourself with the cards</h2>
+          <p class="lead">These are the ${esc(c.name)} life event cards from the game. Read the situation and tap your answer. You will see the smart move and the reason behind it.</p></div>
           <div class="quiz-scorebox"><div class="quiz-score" aria-live="polite"></div><button type="button" class="quiz-reset">Start over</button></div>
         </div>
         <ul class="quiz-list">${cards.map(cardQuiz).join('')}</ul>
       </div></section>` : ''}
       <section class="section tight"><div class="wrap">
         <nav class="pager" aria-label="Other chapters">
-          ${prev ? card(prev, 'prev') : '<a class="pager-card prev" href="chapters.html" style="--c:var(--muted)"><small>← All chapters</small><b>The year at a glance</b><span>See all five chapters and their lessons.</span></a>'}
-          ${nextCh ? card(nextCh, 'next') : '<a class="pager-card next is-play" href="play.html" style="--c:var(--bright-green)"><small>You finished the chapters →</small><b>Play CubLife</b><span>Put all five chapters to work in a 12-month game.</span></a>'}
+          ${prev ? card(prev, 'prev') : '<a class="pager-card prev" href="chapters.html"><small>← All chapters</small><b>The year at a glance</b><span>See all five chapters and their lessons.</span></a>'}
+          ${nextCh ? card(nextCh, 'next') : '<a class="pager-card next is-play" href="play.html"><small>You finished the chapters →</small><b>Play CubLife</b><span>Put all five chapters to work in a 12-month game.</span></a>'}
         </nav>
       </div></section>`;
       const qs = root.querySelector('.quiz-section');
       if (qs) wireQuiz(qs);
       wireRail();
-      reveal('.lesson-full .chart, .quiz-list > li, .pager-card');
+      reveal(PAPER + ', .lesson-full .chart, .lesson-takeaway, .pager-card');
       return;
     }
     document.title = `Chapter ${c.n}: ${c.name} · CubLife`;
-    const color = chapterColor(c.n);
     const lessons = C.lessons.cards.filter((l) => c.months.includes(l.m));
     const events = C.events.filter((e) => e.ch === c.n);
     const prev = C.lessons.chapters.find((x) => x.n === n - 1);
     const nextCh = C.lessons.chapters.find((x) => x.n === n + 1);
     root.innerHTML = `
-      <section class="page-head chapter-hero" style="--chapter-accent:${color}"><div class="wrap">
+      <section class="page-head band chapter-hero"><div class="wrap">
         <div class="crumbs"><a href="chapters.html">Chapters</a> / Chapter ${c.n}</div>
         <div class="eyebrow">Months ${c.months[0]}&ndash;${c.months[c.months.length - 1]} of 12</div>
         <h1>${esc(c.name)}</h1>
@@ -366,26 +365,26 @@
     const initials = (n) => String(n).trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
     const date = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     const intro = '';
-    const climb = `<div class="climb"><h3>How you climb the board</h3>
+    const climb = `<div class="climb"><h3 class="hl">How you climb the board</h3>
       <table class="climb-table"><thead><tr><th scope="col">Part</th><th scope="col">How it is scored</th><th scope="col" class="num">Points</th></tr></thead><tbody>
-      <tr style="--c:#68c548"><th scope="row">Savings</th><td>Saved plus invested, against 7&times; your take-home pay</td><td class="num">250</td></tr>
-      <tr style="--c:#f5c542"><th scope="row">Credit</th><td>Starts at 650. Every bill paid on time pushes it up</td><td class="num">250</td></tr>
-      <tr style="--c:#f0787c"><th scope="row">Debt</th><td>Lose 1 point for every $4 you still owe</td><td class="num">250</td></tr>
-      <tr style="--c:#7fb2ff"><th scope="row">Wellbeing</th><td>25 points for each point of wellbeing</td><td class="num">250</td></tr></tbody></table>
+      <tr><th scope="row">Savings</th><td>Saved plus invested, against 7&times; your take-home pay</td><td class="num">250</td></tr>
+      <tr><th scope="row">Credit</th><td>Starts at 650. Every bill paid on time pushes it up</td><td class="num">250</td></tr>
+      <tr><th scope="row">Debt</th><td>Lose 1 point for every $4 you still owe</td><td class="num">250</td></tr>
+      <tr><th scope="row">Wellbeing</th><td>25 points for each point of wellbeing</td><td class="num">250</td></tr></tbody></table>
       <p class="board-note">Scores are saved only on this device: no accounts, nothing leaves your browser.</p></div>`;
     if (!rows.length) {
       out.innerHTML = `${intro}<div class="board-empty">
-        <div class="podium is-ghost" aria-hidden="true">${[1, 0, 2].map((r) => `<div class="pod pod-${r + 1}"><span class="pod-av"></span><span class="pod-step">${r + 1}</span></div>`).join('')}</div>
+        <div class="podium is-ghost" aria-hidden="true">${[1, 0, 2].map((r) => `<div class="pod pod-${r + 1}" data-rv><span class="pod-av">?</span><span class="pod-step">${r + 1}</span></div>`).join('')}</div>
         <div class="board-empty-copy"><h2>No matches yet</h2><p class="muted">Finish a game of CubLife and every player’s Life Score lands here, ranked. The podium is waiting.</p>
         <a class="btn primary big" href="play.html">Play a match <span aria-hidden="true">&rarr;</span></a></div></div>${climb}`;
       return;
     }
     const top = rows.slice(0, 3);
-    out.innerHTML = `${intro}<dl class="board-stats">
-        <div><dt>Matches</dt><dd>${hist.length}</dd></div>
-        <div><dt>Best Life Score</dt><dd>${rows[0].score}</dd></div>
-        <div><dt>Average</dt><dd>${Math.round(rows.reduce((a, r) => a + r.score, 0) / rows.length)}</dd></div></dl>
-      <div class="podium">${[1, 0, 2].filter((r) => top[r]).map((r) => `<div class="pod pod-${r + 1} ${medal[r]}"><span class="pod-av">${esc(initials(top[r].name))}</span><b class="pod-name">${esc(top[r].name)}</b><small>${esc(top[r].career)}</small><span class="pod-score">${top[r].score}</span><span class="pod-step">${r + 1}</span></div>`).join('')}</div>
+    out.innerHTML = `${intro}<dl class="board-stats tiles three">
+        <div class="tile" data-rv><dd data-count>${hist.length}</dd><dt>Matches</dt></div>
+        <div class="tile" data-rv><dd data-count>${rows[0].score}</dd><dt>Best Life Score</dt></div>
+        <div class="tile" data-rv><dd data-count>${Math.round(rows.reduce((a, r) => a + r.score, 0) / rows.length)}</dd><dt>Average</dt></div></dl>
+      <div class="podium">${[1, 0, 2].filter((r) => top[r]).map((r) => `<div class="pod pod-${r + 1} ${medal[r]}" data-rv><span class="pod-av">${esc(initials(top[r].name))}</span><b class="pod-name">${esc(top[r].name)}</b><small>${esc(top[r].career)}</small><span class="pod-score">${top[r].score}</span><span class="pod-step">${r + 1}</span></div>`).join('')}</div>
       <div class="table-wrap" role="region" aria-label="Ranked Life Scores" tabindex="0"><table>
         <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Career</th><th scope="col" class="num">Life Score</th><th scope="col">Match</th></tr></thead>
         <tbody>${rows.slice(0, 10).map((r, i) => `<tr><td><span class="rank r${i + 1}">${i + 1}</span></td><td><b>${esc(r.name)}</b>${r.win ? ' <span class="tag gold">Won</span>' : ''}</td><td class="muted">${esc(r.career)}</td>
@@ -396,7 +395,7 @@
     const out = document.getElementById('boardRoot');
     const select = document.getElementById('careerFilter');
     const url = (window.CubConfig || {}).sheetUrl;
-    if (!url) { localBoard(out); return; }
+    if (!url) { localBoard(out); reveal(PAPER); return; }
     document.getElementById('boardFilter').hidden = false;
     select.innerHTML = '<option value="">All careers</option>' + C.careers.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join('');
     const careerTitle = (id) => (C.careers.find((c) => c.id === id) || {}).title || id;
@@ -430,6 +429,7 @@
   }
 
   chrome();
+  if (page === 'about' || page === 'play') reveal(PAPER);
   if (page === 'home') initHome();
   if (page === 'chapters') initChapters();
   if (page === 'chapter') initChapter();
